@@ -17,9 +17,6 @@ from src.agent.tools import TOOLS
 from src.agent.utils import load_chat_model
 
 
-# Define the function that calls the model
-
-
 async def call_model(
     state: State, config: RunnableConfig
 ) -> Dict[str, List[AIMessage]]:

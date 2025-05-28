@@ -40,13 +40,11 @@ def think(thought: str, config: Annotated[RunnableConfig, InjectedToolArg]) -> s
            It will not obtain new information or take any actions, but just append the thought to the log and return the result.
            Use it when complex reasoning or some cache memory or a scratchpad is needed.
 
+
            :param thought: A thought to think about and log.
            :return: The full log of thoughts and the new thought.
     """
-    configuration = Configuration.from_runnable_config(config)
-    think_prompt = configuration.think_prompt.format(thought=thought)
-    response  = load_chat_model(configuration.model).invoke(think_prompt)
-    return response.content
+    return thought
 
 
 TOOLS: List[Callable[..., Any]] = [search,think]

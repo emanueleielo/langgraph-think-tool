@@ -22,14 +22,6 @@ class Configuration:
         },
     )
 
-    think_prompt: str = field(
-        default=prompts.THINK_PROMPT,
-        metadata={
-            "description": "The prompt to use for the agent's thinking process. "
-            "This prompt is used when the agent needs to reason or reflect."
-        },
-    )
-
     model: Annotated[str, {"__template_metadata__": {"kind": "llm"}}] = field(
         default="openai/gpt-4o-mini",
         metadata={
