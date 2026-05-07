@@ -65,3 +65,9 @@ convention = "google"
 dev = [
     "langgraph-cli[inmem]>=0.1.71",
 ]
+
+[tool.pytest.ini_options]
+# The code imports itself as `src.agent`, so the repo root must be importable
+# regardless of how pytest is invoked.
+pythonpath = ["."]
+asyncio_mode = "auto"
