@@ -17,6 +17,15 @@ from src.agent.tools import TOOLS
 from src.agent.utils import load_chat_model
 
 
+def format_system_prompt(template: str, now: datetime) -> str:
+    """Fill in the ``{system_time}`` placeholder of a system prompt.
+
+    Only that placeholder is substituted, so user-supplied prompts may contain
+    other literal braces (JSON examples, code) without breaking ``str.format``.
+    """
+    return template.replace("{system_time}", now.isoformat())
+
+
 async def call_model(
     state: State, config: RunnableConfig
 ) -> Dict[str, List[AIMessage]]:
@@ -37,8 +46,8 @@ async def call_model(
     model = load_chat_model(configuration.model).bind_tools(TOOLS)
 
     # Format the system prompt. Customize this to change the agent's behavior.
-    system_message = configuration.system_prompt.format(
-        system_time=datetime.now(tz=timezone.utc).isoformat()
+    system_message = format_system_prompt(
+        configuration.system_prompt, datetime.now(tz=timezone.utc)
     )
 
     # Get the model's response
