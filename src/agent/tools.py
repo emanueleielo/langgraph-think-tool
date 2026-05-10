@@ -34,15 +34,16 @@ def search(
     result = wrapped.invoke({"query": query})
     return cast(list[dict[str, Any]], result)
 
-def think(thought: str, config: Annotated[RunnableConfig, InjectedToolArg]) -> str:
+def think(thought: str) -> str:
     """Use the tool to think about something.
-           This is perfect to start your workflow.
-           It will not obtain new information or take any actions, but just append the thought to the log and return the result.
-           Use it when complex reasoning or some cache memory or a scratchpad is needed.
 
+    It will not obtain new information or take any actions; it only records the
+    thought so you can reason step by step. Use it as the first step of your
+    workflow and whenever complex reasoning, checking rules or planning the next
+    tool call is needed.
 
-           :param thought: A thought to think about and log.
-           :return: The full log of thoughts and the new thought.
+    Args:
+        thought: A thought to think about.
     """
     return thought
 
