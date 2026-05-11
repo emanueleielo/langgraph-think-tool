@@ -5,24 +5,19 @@ It includes a basic Tavily search function (as an example)
 These tools are intended as free examples to get started. For production use,
 consider implementing more robust and specialized tools tailored to your needs.
 """
-import logging
-import os
-from typing import Any, Callable, List, Optional, cast, Sequence
+from typing import Any, Callable, List, Optional, cast
 
-import httpx
-from langchain_community.tools.tavily_search import TavilySearchResults
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import InjectedToolArg
-from tavily import AsyncTavilyClient
+from langchain_tavily import TavilySearch
 from typing_extensions import Annotated
 
 from src.agent.configuration import Configuration
-from src.agent.utils import load_chat_model
 
 
-def search(
+async def search(
     query: str, *, config: Annotated[RunnableConfig, InjectedToolArg]
-) -> Optional[list[dict[str, Any]]]:
+) -> Optional[dict[str, Any]]:
     """Search for general web results.
 
     This function performs a search using the Tavily search engine, which is designed
@@ -30,9 +25,9 @@ def search(
     for answering questions about current events.
     """
     configuration = Configuration.from_runnable_config(config)
-    wrapped = TavilySearchResults(max_results=configuration.max_search_results)
-    result = wrapped.invoke({"query": query})
-    return cast(list[dict[str, Any]], result)
+    wrapped = TavilySearch(max_results=configuration.max_search_results)
+    return cast(dict[str, Any], await wrapped.ainvoke({"query": query}))
+
 
 def think(thought: str) -> str:
     """Use the tool to think about something.

@@ -19,3 +19,24 @@ def test_think_tool_schema_exposes_only_thought() -> None:
 
 def test_tools_registered() -> None:
     assert [getattr(t, "__name__", None) for t in TOOLS] == ["search", "think"]
+
+
+async def test_search_uses_configured_max_results(monkeypatch) -> None:
+    import src.agent.tools as tools
+
+    calls: list = []
+
+    class FakeTavily:
+        def __init__(self, *, max_results: int) -> None:
+            calls.append(("init", max_results))
+
+        async def ainvoke(self, payload: dict) -> dict:
+            calls.append(("ainvoke", payload))
+            return {"query": payload["query"], "results": []}
+
+    monkeypatch.setattr(tools, "TavilySearch", FakeTavily)
+    result = await tools.search(
+        "langgraph", config={"configurable": {"max_search_results": 3}}
+    )
+    assert result == {"query": "langgraph", "results": []}
+    assert calls == [("init", 3), ("ainvoke", {"query": "langgraph"})]
