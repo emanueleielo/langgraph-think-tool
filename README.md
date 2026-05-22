@@ -1,8 +1,8 @@
 # 🧠 LangGraph ReAct Agent with Claude "Think" Tool
 
-[![CI](https://github.com/langchain-ai/react-agent/actions/workflows/unit-tests.yml/badge.svg)](https://github.com/langchain-ai/react-agent/actions/workflows/unit-tests.yml)
-[![Integration Tests](https://github.com/langchain-ai/react-agent/actions/workflows/integration-tests.yml/badge.svg)](https://github.com/langchain-ai/react-agent/actions/workflows/integration-tests.yml)
-[![Open in - LangGraph Studio](https://img.shields.io/badge/Open_in-LangGraph_Studio-00324d.svg)](https://langgraph-studio.vercel.app/templates/open?githubUrl=https://github.com/langchain-ai/react-agent)
+[![CI](https://github.com/emanueleielo/langgraph-think-tool/actions/workflows/ci.yml/badge.svg)](https://github.com/emanueleielo/langgraph-think-tool/actions/workflows/ci.yml)
+
+Based on the [langchain-ai/react-agent](https://github.com/langchain-ai/react-agent) template.
 
 This template showcases a [ReAct agent](https://arxiv.org/abs/2210.03629) implemented using [LangGraph](https://github.com/langchain-ai/langgraph), extended with a **Claude-style "think" tool** that enables structured internal reasoning before taking any action—ideal for complex multi-step workflows and policy-compliant environments.
 
@@ -12,10 +12,9 @@ This template showcases a [ReAct agent](https://arxiv.org/abs/2210.03629) implem
 
 ## 🚀 Features
 
-- 🧠 **`think` Tool**: Forces the agent to reflect before acting, logging structured reasoning steps.
+- 🧠 **`think` Tool**: A no-op scratchpad tool; the system prompt instructs the agent to call it before acting, so each reasoning step shows up as a tool call in the message history and in LangGraph Studio / LangSmith traces.
 - 🔁 **ReAct Agent Loop**: Reason → Act → Observe → Repeat.
 - 🔌 **Pluggable Tooling**: Easily integrate new tools (e.g., search, APIs).
-- 📚 **Optimized Prompting**: Includes domain-style guidance for better decision-making.
 - 🧩 **LangGraph Studio Ready**: Visualize and edit the graph in-browser.
 
 ---
@@ -25,8 +24,9 @@ This template showcases a [ReAct agent](https://arxiv.org/abs/2210.03629) implem
 This fork adds a Claude-inspired `think` tool with the following logic:
 
 ```python
-def think(thought: str, config: Annotated[RunnableConfig, InjectedToolArg]) -> str:
-    """Think tool for structured intermediate reasoning before actions."""
+def think(thought: str) -> str:
+    """Use the tool to think about something. (...)"""
+    return thought
 ```
 
 Used as a scratchpad to:
@@ -35,7 +35,7 @@ Used as a scratchpad to:
 - Validate planned actions
 - Reflect on tool outputs
 
-📌 Prompt template included in `THINK_PROMPT`, used dynamically with `Configuration`.
+📌 The instruction to use the tool lives in `SYSTEM_PROMPT` (`src/agent/prompts.py`) and can be overridden per run through the `system_prompt` field of `Configuration`. The only placeholder substituted is `{system_time}`.
 
 ---
 
@@ -50,11 +50,17 @@ Used as a scratchpad to:
 
 ## 🛠️ Getting Started
 
-1. Clone the repo  
-2. Create a `.env` file from `.env.example`
-3. Install all requirements with `pip install -r requirements.txt`
-4. Add your API keys (OpenAI, Tavily)
-5. Run in LangGraph Studio
+Requires Python 3.11+.
+
+1. Clone the repo
+2. Create a `.env` file from `.env.example` (it is git-ignored)
+3. Install the project and the LangGraph CLI: `pip install -r requirements.txt`
+4. Add your API keys: `TAVILY_API_KEY` for search, plus the key for the model
+   provider you use (`OPENAI_API_KEY` for the default `openai/gpt-4o-mini`, or
+   `ANTHROPIC_API_KEY` if you set `model` to e.g. `anthropic/claude-sonnet-4-5`)
+5. Start the dev server and open LangGraph Studio: `langgraph dev`
+
+Run the offline unit tests with `make test`.
 
 ---
 
@@ -63,7 +69,7 @@ Used as a scratchpad to:
 
 | File                          | Purpose                                  |
 |------------------------------|------------------------------------------|
-| `src/agent/tools.py`         | Includes `think` and `search` tools      |
+| `src/agent/tools.py`         | Includes `think` and `search` (Tavily, via `langchain-tavily`) tools |
 | `src/agent/prompts.py`       | System and think prompt configuration    |
 | `src/agent/configuration.py` | Central configuration (e.g. model setup) |
 
