@@ -26,5 +26,9 @@ def load_chat_model(fully_specified_name: str) -> BaseChatModel:
     Args:
         fully_specified_name (str): String in the format 'provider/model'.
     """
-    provider, model = fully_specified_name.split("/", maxsplit=1)
+    provider, sep, model = fully_specified_name.partition("/")
+    if not sep:
+        # No explicit provider: let init_chat_model infer it from the model
+        # name (e.g. "gpt-4o-mini" -> openai, "claude-..." -> anthropic).
+        return init_chat_model(fully_specified_name)
     return init_chat_model(model, model_provider=provider)
